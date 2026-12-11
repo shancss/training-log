@@ -47,7 +47,7 @@ const mdCell = (s) => String(s ?? "").replace(/\|/g, "／").replace(/\n+/g, " ")
 
 export function toMarkdown({ getDay, plan, revisions, weeks, tests }) {
   const L = [];
-  L.push("# 8 週運動計畫執行紀錄", "");
+  L.push(`# 運動計畫執行紀錄（共 ${WEEKS} 週）`, "");
   L.push(`期程：${md(plan?.start || weekStart(1))} ～ ${md(addDays(weekStart(WEEKS), 6))}　目標：每日 ${plan?.targets?.kcal ?? "-"} kcal、蛋白質 ${plan?.targets?.protein ?? "-"} g、體重 ${plan?.targets?.weight ?? "-"} kg`, "");
 
   L.push("## 前測與後測", "", "| 項目 | 前測 | 後測 |", "|---|---|---|");

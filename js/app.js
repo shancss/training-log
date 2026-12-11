@@ -5,7 +5,7 @@ import { toCSV, toMarkdown, download, photosZip, photoList } from "./export.js";
 import {
   START, WEEKS, MEALS, MEAL_LABEL, WD, EX_STATUS, EX_STATUS_LABEL, EX_TAGS, REV_TAGS, TEST_FIELDS,
   today, addDays, diffDays, weekOf, dayIdx, weekDates, weekStart, md, weekLabel, esc, num, pace, toSec, secToStr,
-  normDay, dayTotals, mealTotals, mealText, itemName, hasContent, uid, textToItem,
+  normDay, dayTotals, mealTotals, mealText, itemName, hasContent, uid, textToItem, setWeeks,
 } from "./util.js";
 
 // ---------------------------------------------------------------- 狀態
@@ -116,7 +116,8 @@ $view.addEventListener("focusout", () => setTimeout(() => {
 }, 0));
 
 function render() {
-  const fn = { today: vToday, week: vWeek, stats: vStats, log: vLog, plan: vPlan, more: vMore, setup: vSetup }[S.view];
+  setWeeks(Math.max(0, ...(plan().weeks || []).map((w) => w.n)));
+  const fn ={ today: vToday, week: vWeek, stats: vStats, log: vLog, plan: vPlan, more: vMore, setup: vSetup }[S.view];
   $view.innerHTML = fn();
   hydratePhotos();
   renderLightbox();
@@ -174,7 +175,7 @@ function vToday() {
 
   <section class="card plan-today">
     <h2 class="card-title">今日課表</h2>
-    <p>${wp ? esc(wp.days[dayIdx(date)] || "（未安排）") : "不在 8 週計畫期間"}</p>
+    <p>${wp ? esc(wp.days[dayIdx(date)] || "（未安排）") : "不在計畫期間（可以到「計畫」新增一週）"}</p>
   </section>
 
   ${nutOn(date) ? `<section class="card totals">
@@ -506,8 +507,9 @@ function vPlan() {
     </div>
   </section>
 
-  <h2 class="section-title">8 週課表</h2>
+  <h2 class="section-title">${WEEKS} 週課表</h2>
   ${(pl.weeks || []).map((w) => S.planEdit === w.n ? planEditCard() : planCard(w)).join("")}
+  <div class="card-actions"><button class="btn" data-act="plan-add-week">＋ 新增第 ${WEEKS + 1} 週（${md(weekStart(WEEKS + 1))}–${md(addDays(weekStart(WEEKS + 1), 6))}）</button></div>
 
   <section class="card">
     <h2 class="card-title">計畫版本紀錄</h2>
@@ -845,6 +847,15 @@ function onClick(e) {
     "rev-del-yes": () => { editDoc(P.revisions, { items: [] }, (doc) => { doc.items = doc.items.filter((x) => x.id !== ds.id); }); S.revDel = null; render(); },
 
     "plan-edit": () => { S.planEdit = +ds.n; S.planDraft = clone(weekPlan(+ds.n)); render(); },
+    "plan-add-week": () => {
+      const n = WEEKS + 1;
+      const w = { n, phase: "", days: Array(7).fill("") };
+      editDoc(P.plan, plan(), (doc) => { doc.weeks.push(w); });
+      S.planEdit = n; S.planDraft = clone(w); S.versions = null;
+      toast(`已新增第 ${n} 週，填好課表後按儲存`);
+      render();
+      document.getElementById("pd-phase")?.focus();
+    },
     "plan-cancel": () => { S.planEdit = null; S.planDraft = null; render(); },
     "plan-save": () => {
       const w = S.planDraft;

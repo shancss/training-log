@@ -1,6 +1,8 @@
 // 日期、格式與資料模型的共用工具
 export const START = "2026-10-05";
-export const WEEKS = 8;
+// 週數跟著 plan.json 的課表走（至少 8 週）；用 export let，其他模組會讀到更新後的值
+export let WEEKS = 8;
+export function setWeeks(n) { WEEKS = Math.max(8, n || 0); }
 export const MEALS = [["breakfast", "早餐"], ["lunch", "午餐"], ["tea", "下午茶"], ["dinner", "晚餐"], ["snack", "宵夜"]];
 export const MEAL_LABEL = Object.fromEntries(MEALS);
 export const WD = ["一", "二", "三", "四", "五", "六", "日"];
