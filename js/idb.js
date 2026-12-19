@@ -1,5 +1,7 @@
 // 極簡 IndexedDB 包裝：kv（JSON 檔快取）、photos（照片 Blob）、queue（待上傳的寫入）
-const DB_NAME = "training-log";
+// 示範模式（?demo、?mock）用另一個資料庫，不會動到這台裝置上真正的快取和待上傳資料
+const IS_DEMO = typeof location !== "undefined" && /[?&](demo|mock)\b/.test(location.search);
+const DB_NAME = IS_DEMO ? "training-log-demo" : "training-log";
 const STORES = ["kv", "photos", "queue"];
 let dbp = null;
 

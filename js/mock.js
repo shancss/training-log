@@ -5,13 +5,14 @@ const dec = new TextDecoder();
 const b64 = (bytes) => { let s = ""; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
 const unb64 = (s) => { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
 
-export async function mockFetch() {
+// bundleUrl：初始資料（{ 路徑: JSON }）；photoUrl(path)：照片不在記憶體時，改從這個網址讀（示範模式用報告網站的照片）
+export async function mockFetch({ bundleUrl = "../seed/_bundle.json", photoUrl = null } = {}) {
   let n = 0;
   const sha = () => (++n).toString(16).padStart(40, "0");
   const files = new Map();   // path -> { sha, bytes }
   const history = [];        // { commit, date, path, bytes }
   try {
-    const bundle = await (await fetch("../seed/_bundle.json")).json();
+    const bundle = await (await fetch(bundleUrl, { cache: "no-store" })).json();
     for (const [p, obj] of Object.entries(bundle)) {
       const bytes = enc.encode(JSON.stringify(obj, null, 2) + "\n");
       const s = sha();
@@ -48,6 +49,11 @@ export async function mockFetch() {
         const ref = u.searchParams.get("ref");
         let bytes = cur?.bytes, s = cur?.sha;
         if (ref && ref !== "main") { const h = history.find((x) => x.commit === ref && x.path === path); bytes = h?.bytes; s = ref; }
+        if (!bytes && photoUrl && path.startsWith("photos/")) {
+          const url = photoUrl(path);
+          const r = url && (await fetch(url).catch(() => null));
+          if (r?.ok) return new Response(await r.blob(), { status: 200, headers: { "Content-Type": "image/jpeg" } });
+        }
         if (!bytes) return json({ message: "Not Found" }, 404);
         if (accept.includes("raw")) return new Response(bytes, { status: 200, headers: { "Content-Type": path.endsWith(".jpg") ? "image/jpeg" : "application/octet-stream" } });
         return json({ sha: s, content: b64(bytes) });

@@ -395,3 +395,4 @@ ins { background: var(--accent-soft); color: var(--accent); text-decoration: non
 @media (min-width: 860px) { .toast { bottom: 24px; } }
 .is-mock .brand::after { content: "示範資料"; font-size: 11px; font-weight: 500; padding: 1px 6px; border-radius: 4px; background: var(--kcal-soft); color: var(--kcal); }
 @media (max-width: 420px) { .brand span { display: none; } }
+.is-demo .brand::after { content: "示範（唯讀）"; }

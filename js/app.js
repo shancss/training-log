@@ -10,6 +10,8 @@ import {
 
 // ---------------------------------------------------------------- 狀態
 const CFG_KEY = "tl.cfg";
+// ?demo：給別人看的唯讀示範（我的實際紀錄）；?mock：本機測試
+const IS_DEMO = /[?&](demo|mock)\b/.test(location.search);
 const S = {
   store: null,
   view: "today",
@@ -615,13 +617,16 @@ function vMore() {
 
   <section class="card">
     <h2 class="card-title">同步</h2>
-    <p class="lead">資料存在 GitHub 私人 repo <b>${esc(st().owner)}/${esc(st().repo)}</b>。手機和電腦開同一個網址，資料會自動同步。</p>
+    <p class="lead">${IS_DEMO ? "這是示範模式：資料是我 9 週的實際紀錄（唯讀副本），可以隨意點選，修改不會被儲存。" : `資料存在 GitHub 私人 repo <b>${esc(st().owner)}/${esc(st().repo)}</b>。手機和電腦開同一個網址，資料會自動同步。`}</p>
     <div class="card-actions"><button class="btn" data-act="sync">立即同步</button><a class="btn btn-ghost" href="#setup">設定</a></div>
   </section>`;
 }
 
 // ---------------------------------------------------------------- 設定
 function vSetup() {
+  if (IS_DEMO) return `
+  <h1 class="page-title">示範模式</h1>
+  <section class="card"><p class="lead">這是唯讀的示範版本，資料是我 9 週的實際紀錄。可以隨意點選和試著新增，但修改不會被儲存，重新整理就會回到原本的內容。示範模式不能連接 GitHub。</p></section>`;
   const c = loadCfg() || {};
   return `
   <h1 class="page-title">連接 GitHub</h1>
@@ -1021,12 +1026,24 @@ async function connect(cfg, fetchImpl) {
 async function boot() {
   window.addEventListener("hashchange", route);
   const params = new URLSearchParams(location.search);
-  if (params.has("mock")) {
-    for (const s of ["kv", "photos", "queue"]) await idb.clear(s); // 示範模式每次從頭開始
+  if (IS_DEMO) {
+    // 示範模式：用獨立的資料庫（見 idb.js），每次從頭開始；修改只存在記憶體，重新整理就消失
+    for (const s of ["kv", "photos", "queue"]) await idb.clear(s);
     const { mockFetch } = await import("./mock.js");
-    const f = await mockFetch();
+    const f = params.has("demo")
+      ? await mockFetch({
+          bundleUrl: "demo/bundle.json",
+          // photos/2026-10-06/lunch-xxx.jpg → report/assets/img/log/2026-10-06_lunch-xxx.jpg
+          photoUrl: (p) => { const m = p.match(/^photos\/([^/]+)\/(.+)\.\w+$/); return m ? `report/assets/img/log/${m[1]}_${m[2]}.jpg` : null; },
+        })
+      : await mockFetch();
     await connect({ owner: "demo", repo: "training-log-data", token: "mock" }, f);
     document.body.classList.add("is-mock");
+    if (params.has("demo")) {
+      document.body.classList.add("is-demo");
+      S.date = "2026-12-02"; // 停在最後一週有紀錄的日子，而不是今天
+      if (!location.hash) location.replace("#week");
+    }
   } else {
     const cfg = loadCfg();
     if (cfg?.owner && cfg?.token) {
@@ -1038,7 +1055,7 @@ async function boot() {
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st()) st().sync(); });
   setInterval(() => { if (document.visibilityState === "visible" && st() && !st().flushing) st().sync(); }, 60000);
   window.addEventListener("online", () => st()?.flush());
-  if ("serviceWorker" in navigator && !params.has("mock") && location.protocol === "https:") {
+  if ("serviceWorker" in navigator && !IS_DEMO && location.protocol === "https:") {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 }
