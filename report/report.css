@@ -112,6 +112,9 @@ table { border-collapse: collapse; width: 100%; font-size: 15px; }
 .ph-grid { display: grid; gap: 10px; }
 .ph-grid.two { grid-template-columns: repeat(2, 1fr); }
 .ph-grid.three { grid-template-columns: repeat(3, 1fr); }
+.ph-grid.four { grid-template-columns: repeat(4, 1fr); }
+@media (max-width: 760px) { .ph-grid.four { grid-template-columns: repeat(2, 1fr); } }
+.pair.wide { grid-column: 1 / -1; }
 .ph-grid.spaced { margin-top: 16px; }
 @media (max-width: 560px) { .ph-grid.three { grid-template-columns: repeat(2, 1fr); } }
 .ph { margin: 0; min-width: 0; }
