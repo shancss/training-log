@@ -103,7 +103,6 @@ table { border-collapse: collapse; width: 100%; font-size: 15px; }
 .fitt tbody th { white-space: nowrap; background: var(--surface-2); }
 .cmp td.up { color: var(--ok); font-weight: 700; }
 .cmp td, .cmp th { white-space: nowrap; }
-.cmp td.why { white-space: normal; min-width: 14em; color: var(--muted); font-size: 14px; }
 .callout { margin-top: 14px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--warn); border-radius: 10px; padding: 2px 16px 6px; }
 .callout ul { padding-left: 1.1em; margin: 0 0 8px; }
 .goals { padding-left: 1.1em; margin: 0; max-width: 72ch; }
