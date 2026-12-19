@@ -284,3 +284,12 @@ footer { max-width: 1040px; margin: 0 auto; padding: 14px max(16px, env(safe-are
 .applink-row .btn { min-width: 8.5em; justify-content: center; }
 .applink-row p { margin: 0; color: var(--muted); font-size: 14px; flex: 1 1 260px; max-width: none; }
 .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+/* 九週課表 */
+.sched-w { max-height: none; }
+.sched { min-width: 1100px; font-size: 13px; line-height: 1.5; }
+.sched td, .sched th { width: 13%; }
+.sched tbody th { width: 9%; position: sticky; left: 0; background: var(--surface); z-index: 1; border-right: 1px solid var(--line); }
+.sched thead th:first-child { position: sticky; left: 0; z-index: 2; }
+.sched tbody th a { font-weight: 600; white-space: nowrap; }
+.sched tbody th small { display: block; margin-top: 2px; line-height: 1.4; font-size: 12px; }
